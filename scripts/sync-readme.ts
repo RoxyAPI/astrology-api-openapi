@@ -2,7 +2,8 @@
 /**
  * Regenerates the README regions from the committed `openapi.json`:
  *   - `<!-- BEGIN:DOMAINS -->` the numbered domain list, in spec tag order.
- *   - `<!-- BEGIN:ENDPOINTS -->` the operation count, rendered as `N+`.
+ *   - `<!-- BEGIN:ENDPOINTS -->` the operation count, rendered as `N+`, counting every
+ *     operation except those whose first tag is `Reports`, as the site does.
  *
  * A tag is a domain when its path segment has a Remote MCP server, read by a
  * `tools/list` on `https://roxyapi.com/mcp/{slug}`: 200 is a domain, 404 is an
@@ -69,9 +70,10 @@ readme = replaceRegion(
 	'DOMAINS',
 	`\n${domains.map((d, i) => `${i + 1}. ${d}`).join('\n')}\n`,
 );
-readme = replaceRegion(readme, 'ENDPOINTS', `${operations.length}+`);
+const endpoints = operations.filter((o) => o.tag !== 'Reports').length;
+readme = replaceRegion(readme, 'ENDPOINTS', `${endpoints}+`);
 writeFileSync('README.md', readme);
 
 console.log(
-	`sync-readme: ${domains.length} domains, ${operations.length} endpoints`,
+	`sync-readme: ${domains.length} domains, ${endpoints} endpoints`,
 );
